@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wardkey promo tile</title>
+<style>
+  @font-face{font-family:"Anybody";src:url("/extension/fonts/anybody.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%}
+  @font-face{font-family:"Onest";src:url("/extension/fonts/onest.woff2") format("woff2");font-weight:100 900}
+  @font-face{font-family:"Martian Mono";src:url("/extension/fonts/martian-mono.woff2") format("woff2");font-weight:100 800}
+  *{box-sizing:border-box}
+  html,body{margin:0;overflow:hidden}
+  body{position:relative;background:#0d1328;color:#efe9df;font-family:"Onest",sans-serif}
+  body::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 92% 50%,transparent 0 11px,rgba(255,255,255,.04) 11px 12px)}
+  .wrap{position:relative;height:100%;display:flex;align-items:center}
+  .mark{display:flex;align-items:center;gap:.4em;font:600 1em/1 "Anybody",sans-serif;font-stretch:138%;letter-spacing:.24em;text-transform:uppercase;color:#de8a50}
+  .mark svg{width:1.5em;height:1.5em}
+  h1{margin:.5em 0 0;font:800 2.6em/1.04 "Anybody",sans-serif;font-stretch:112%;color:#f4efe6}
+  h1 em{font-style:normal;color:#de8a50}
+  p{margin:.8em 0 0;font-size:1em;line-height:1.5;color:#aeb6d0}
+  .chip{display:flex;align-items:center;gap:.75em;padding:.7em .8em .7em .9em;background:#121930;border:1px solid #de8a50;border-radius:6px;box-shadow:0 0 0 .3em rgba(222,138,80,.16),0 1.4em 3em -1em rgba(0,0,0,.6)}
+  .chip .p{width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:5px;background:#1a2340;border:1px solid #2d3964;font:700 .95em/1 "Anybody",sans-serif}
+  .chip b{display:block;font-size:.95em}.chip i{display:block;font-style:normal;font-size:.75em;color:#919bba}
+  .chip .c{font:600 1.45em/1 "Martian Mono",monospace;letter-spacing:.02em;margin-left:.5em;white-space:nowrap}
+  .chip>*{flex:none}
+  .chip .f{background:#de8a50;color:#2b1408;font:700 .85em/1 "Onest",sans-serif;padding:.7em 1em;border-radius:4px}
+  /* small tile 440x280 */
+  .small{width:440px;height:280px;font-size:15px}
+  .small .wrap{padding:0 34px}
+  .small h1{font-size:30px}
+  .small .chip{display:none}
+  /* marquee 1400x560 */
+  .marquee{width:1400px;height:560px;font-size:19px}
+  .marquee .wrap{padding:0 96px;justify-content:space-between}
+  .marquee h1{font-size:46px;white-space:nowrap}
+  .marquee p{max-width:520px;font-size:20px}
+  .marquee .chip{font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.1 12H22M17.4 12v3.6M20.6 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Wardkey</div>
+    <h1>Two-factor codes,<br><em>filled in one click.</em></h1>
+    <p>Private by design: your keys are encrypted and never leave your computer.</p>
+  </div>
+  <div class="chip"><span class="p">N</span><span><b>Northwind</b><i>maya@northwind.example</i></span><span class="c">820 436</span><span class="f">Fill</span></div>
+</div>
+<script>document.body.className = new URLSearchParams(location.search).get('t') || 'small';</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wardkey store screenshot</title>
+<style>
+  @font-face{font-family:"Anybody";src:url("/extension/fonts/anybody.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%}
+  @font-face{font-family:"Onest";src:url("/extension/fonts/onest.woff2") format("woff2");font-weight:100 900}
+  @font-face{font-family:"Martian Mono";src:url("/extension/fonts/martian-mono.woff2") format("woff2");font-weight:100 800}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1280px;height:800px;overflow:hidden}
+  body{display:grid;grid-template-columns:470px 810px;font:400 15px/1.5 "Onest",system-ui,sans-serif;background:#eef1f6;color:#1b2233}
+
+  /* left: the story */
+  .story{position:relative;background:#0d1328;color:#efe9df;padding:58px 52px;display:flex;flex-direction:column;overflow:hidden}
+  .story::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 100% 108%,transparent 0 13px,rgba(255,255,255,.035) 13px 14px);pointer-events:none}
+  .story::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:1px;background:#2d3964}
+  .brand{position:relative;display:flex;align-items:center;gap:11px;font:600 13px/1 "Anybody",sans-serif;font-stretch:138%;letter-spacing:.24em;text-transform:uppercase;color:#de8a50}
+  .brand svg{width:22px;height:22px}
+  .step{position:relative;margin-top:auto;font:500 12px/1 "Martian Mono",monospace;letter-spacing:.14em;color:#919bba}
+  h1{position:relative;margin:18px 0 18px;font:800 44px/1.04 "Anybody",sans-serif;font-stretch:112%;letter-spacing:-.01em;color:#f4efe6}
+  h1 em{font-style:normal;color:#de8a50}
+  .sub{position:relative;margin:0;font-size:17px;line-height:1.55;color:#aeb6d0;max-width:360px}
+  .facts{position:relative;list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .facts li{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:14.5px;line-height:1.45;color:#d9d4cb}
+  .facts svg{width:22px;height:22px;color:#de8a50;margin-top:1px}
+  .foot{position:relative;margin-top:auto;padding-top:28px;font-size:12.5px;color:#6f7896}
+
+  /* right: a believable product site */
+  .site{position:relative;overflow:hidden}
+  .nav{height:64px;display:flex;align-items:center;gap:12px;padding:0 40px;background:#fff;border-bottom:1px solid #e1e5ee}
+  .logo{display:flex;align-items:center;gap:10px;font:700 17px/1 "Onest",sans-serif;color:#13203d}
+  .logo i{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#2b59c3,#1b3a85)}
+  .url{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:7px;background:#f2f4f8;font:500 12.5px/1 "Martian Mono",monospace;color:#5a6378}
+  .url svg{width:12px;height:12px;color:#2f8a57}
+  .card{position:absolute;left:70px;top:132px;width:420px;background:#fff;border:1px solid #e1e5ee;border-radius:14px;padding:34px 34px 30px;box-shadow:0 30px 60px -32px rgba(20,32,70,.35)}
+  .card h2{margin:0 0 6px;font:700 22px/1.25 "Onest",sans-serif;color:#13203d}
+  .card p{margin:0 0 22px;color:#5d667c;font-size:14.5px}
+  .card label{display:block;font-size:13px;font-weight:600;color:#33405c;margin-bottom:8px}
+  .card input{width:178px;height:50px;padding:0 14px;border:1.5px solid #cdd4e2;border-radius:9px;font:600 21px/1 "Martian Mono",monospace;letter-spacing:.16em;color:#13203d;background:#fbfcfe;outline:none}
+  .card input:focus{border-color:#2b59c3;box-shadow:0 0 0 4px rgba(43,89,195,.14)}
+  .card .go{display:block;width:100%;height:48px;margin-top:22px;border:0;border-radius:9px;background:#1f3f8f;color:#fff;font:600 15px/1 "Onest",sans-serif}
+  .card .alt{margin:16px 0 0;font-size:13px;color:#7a8398}
+  .card .alt b{color:#2b59c3;font-weight:600}
+  .setup #qr{width:168px;height:168px;margin:4px 0 18px;padding:6px;border:1px solid #e1e5ee;border-radius:10px;background:#fff}
+  .setup .key{font:500 12px/1.4 "Martian Mono",monospace;color:#5a6378;background:#f2f4f8;border-radius:7px;padding:9px 11px}
+  .dash{position:absolute;left:40px;right:40px;top:104px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .dash div{height:118px;border-radius:12px;background:#fff;border:1px solid #e1e5ee}
+  .dash div:nth-child(4){grid-column:span 3;height:300px}
+  .dash b{display:block;margin:18px 20px 0;height:10px;width:46%;border-radius:5px;background:#e3e8f1}
+  .dash s{display:block;margin:14px 20px 0;height:22px;width:62%;border-radius:6px;background:#d3dbea;text-decoration:none}
+  /* scene 4: the story on the right, so the PIN prompt sits over the site */
+  body.flip{grid-template-columns:860px 420px}
+  body.flip .story{order:2;padding:58px 46px}
+  body.flip .story::after{left:0;right:auto}
+  body.flip .site{order:1}
+  body.flip h1{font-size:40px}
+  .pop{position:absolute;top:10px;right:26px;width:360px;height:0;border:0;border-radius:12px;background:#121930;box-shadow:0 44px 90px -26px rgba(8,12,30,.6),0 0 0 1px #2d3964}
+  .caret{position:absolute;top:2px;right:44px;width:16px;height:16px;background:#121930;transform:rotate(45deg);box-shadow:-1px -1px 0 #2d3964}
+</style>
+</head>
+<body>
+<section class="story">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.1 12H22M17.4 12v3.6M20.6 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Wardkey</div>
+  <div class="step" id="step"></div>
+  <h1 id="h"></h1>
+  <p class="sub" id="sub"></p>
+  <ul class="facts" id="facts"></ul>
+  <div class="foot" id="foot"></div>
+</section>
+<section class="site" id="site"></section>
+
+<script src="/node_modules/qrcode-generator/qrcode.js"></script>
+<script src="/extension/lib/totp.js"></script>
+<script src="/extension/lib/vault.js"></script>
+<script src="/extension/lib/match.js"></script>
+<script src="/extension/lib/core.js"></script>
+<script src="/extension/lib/gate.js"></script>
+<script>
+  // Which scene to draw. Each scene is the real Wardkey UI, driven through the dev stand-in.
+  const S = Number(new URLSearchParams(location.search).get('s') || 1);
+  window.__lkHost = 'app.northwind.example';
+  const LOCK = '<svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2.3" y="5" width="7.4" height="5.6" rx="1.2" fill="currentColor"/></svg>';
+  const ICON = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+    device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.6 4 9.5 6-.4.9-1.3 2.3-2.6 3.6M6.4 7.6C4.6 8.8 3.2 10.6 2.5 12c.9 2 4.5 6 9.5 6 1.6 0 3-.4 4.3-1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg>',
+  };
+  const SCENES = {
+    1: { step: '01 / FILL', h: 'Your code, filled in <em>one click</em>.', sub: 'Wardkey sits beside the code box and offers the right account for the site you are on. No phone, no retyping.' },
+    2: { step: '02 / ADD', h: 'Add it straight from the <em>QR code</em>.', sub: 'Wardkey spots the setup QR code and offers to save it. Give it a name, so two logins on one site never get mixed up.' },
+    3: { step: '03 / ALL CODES', h: 'Every code, <em>one glance</em> away.', sub: 'All your accounts in one list with a single countdown. Click any row to copy its code.' },
+    4: { step: '04 / CONFIRM', h: 'Nothing fills until <em>you</em> say so.', sub: 'Each fill asks for your 6-digit PIN or Touch ID, in a prompt the website cannot read or press.' },
+    5: { step: '05 / PRIVATE', h: 'Your keys never <em>leave</em> your computer.', sub: '',
+      facts: [[ICON.lock, 'Encrypted with AES-256 under your master password.'], [ICON.device, 'Codes are made on your computer. No account, no server, no tracking.'], [ICON.check, 'Locks itself after a few minutes, and whenever your computer locks.'], [ICON.eye, 'Reads a page only during authenticator setup, or when you ask it to.']] },
+  };
+  const sc = SCENES[S];
+  if (S === 4) document.body.classList.add('flip');
+  document.getElementById('step').textContent = sc.step;
+  document.getElementById('h').innerHTML = sc.h;
+  document.getElementById('sub').textContent = sc.sub;
+  document.getElementById('sub').hidden = !sc.sub;
+  (sc.facts || []).forEach(([i, t]) => { const li = document.createElement('li'); li.innerHTML = i + '<span></span>'; li.lastChild.textContent = t; document.getElementById('facts').appendChild(li); });
+  document.getElementById('foot').textContent = 'Works with any site that uses an authenticator app (TOTP).';
+
+  const site = document.getElementById('site');
+  const nav = '<div class="nav"><span class="logo"><i></i>Northwind Cloud</span><span class="url">' + LOCK + 'app.northwind.example</span></div>';
+  const signin = '<div class="card"><h2>Two-step verification</h2><p>Enter the 6-digit code from your authenticator app to finish signing in as maya@northwind.example.</p>' +
+    '<label for="otp">Verification code</label><input id="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="000000"><button class="go" type="button">Verify and sign in</button><p class="alt">Lost access? <b>Use a recovery code</b></p></div>';
+  const setup = '<div class="card setup"><h2>Set up two-factor authentication</h2><p>Scan this QR code with your authenticator app, then enter the code it shows.</p><div id="qr"></div>' +
+    '<div class="key">Setup key: JBSW Y3DP EHPK 3PXP</div></div>';
+  const dash = '<div class="dash"><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div><div><b></b><s></s></div></div>';
+  site.innerHTML = nav + ({ 1: signin, 2: setup, 3: dash, 4: signin, 5: dash }[S]);
+  if (S === 2) {
+    const q = qrcode(0, 'M'); q.addData('otpauth://totp/Northwind%20Cloud:maya%40northwind.example?secret=MFZWIZLSMZQWY3DTMVRXEZLUMFZWIZLS&issuer=Northwind%20Cloud'); q.make();
+    document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }
+</script>
+<script src="/dev/stub.js"></script>
+<script>
+  (async () => {
+    const shared = __lkShared, T = { trusted: true, host: '' };
+    if (S === 2) shared.qrUri = 'otpauth://totp/Northwind%20Cloud:maya%40northwind.example?secret=MFZWIZLSMZQWY3DTMVRXEZLUMFZWIZLS&issuer=Northwind%20Cloud';
+    await shared.core.handle({ type: 'create', password: 'store-screens-only' }, T);
+    await shared.core.handle({ type: 'set-pin', pin: '482913' }, T);
+    await shared.core.handle({ type: 'settings', confirm: S === 4 }, T);
+    const seeds = [
+      ['Northwind', 'maya@northwind.example', 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'],
+      ['Kestrel Mail', 'maya.okafor@kestrel.example', 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU'],
+      ['Harbor Git', 'mokafor', 'MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK'],
+      ['Atlas Payroll (work)', 'm.okafor@studio.example', 'NBSWY3DPO5XXE3DENBSWY3DPO5XXE3DE'],
+      ['Atlas Payroll (personal)', 'maya.okafor@kestrel.example', 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'],
+      ['Quill Notes', 'maya@quill.example', 'ONSWG4TFOQYTEMZUONSWG4TFOQYTEMZU'],
+    ];
+    if (S === 2) seeds.shift();
+    if (S === 3) seeds.pop();
+    for (const [issuer, label, secret] of seeds) await shared.core.handle({ type: 'add', issuer, label, secret }, T);
+    window.dispatchEvent(new Event('focus')); // the page script looks again now the vault exists
+
+    // The popup, dropped down from the toolbar.
+    if (S === 3 || S === 5) {
+      if (S === 5) await shared.core.handle({ type: 'lock' }, T);
+      const caret = document.createElement('div'); caret.className = 'caret'; site.appendChild(caret);
+      const f = document.createElement('iframe'); f.className = 'pop'; f.title = 'Wardkey popup';
+      const html = await (await fetch('/extension/popup/popup.html')).text();
+      f.srcdoc = html.replace('<head>', '<head><base href="/extension/popup/"><script src="/dev/stub.js"><\/script>');
+      site.appendChild(f);
+      f.addEventListener('load', () => setTimeout(() => {
+        const d = f.contentDocument;
+        f.style.height = Math.min(700, d.documentElement.scrollHeight) + 'px';
+        if (S === 5) { const i = d.querySelector('.pin-in'); if (i) { i.value = '48'; i.dispatchEvent(new Event('input')); i.blur(); } }
+      }, 900));
+    }
+    // The PIN prompt over the sign-in page.
+    if (S === 4) {
+      window.__shotPin = '482';
+      const id = (await shared.core.handle({ type: 'list' }, T)).accounts[0].id;
+      setTimeout(() => {
+        shared.gate.fromPage({ type: 'fill', id }, 1, window.__lkHost, null);
+        // Keep the dimming over the site only, so the headline stays readable.
+        const host = document.querySelector('[data-wardkey]');
+        if (host) host.style.clipPath = 'polygon(0 0,860px 0,860px 800px,0 800px)';
+      }, 900);
+    }
+    setTimeout(() => { window.__ready = true; }, 3200);
+  })();
+</script>
+<script src="/extension/content/content.js"></script>
+</body>
+</html>

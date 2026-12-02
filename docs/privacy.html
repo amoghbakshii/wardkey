@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardkey privacy policy</title>
+<meta name="description" content="Privacy policy for the Wardkey browser extension.">
+<style>
+  :root{--bg:#f6f7fa;--ink:#13203d;--mute:#5d667c;--edge:#e1e5ee;--accent:#b8642c;--card:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1328;--ink:#efe9df;--mute:#aeb6d0;--edge:#2d3964;--accent:#de8a50;--card:#121930}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:720px;margin:0 auto;padding:56px 20px 80px}
+  .brand{font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--accent)}
+  h1{font-size:34px;line-height:1.15;margin:12px 0 6px}
+  .date{color:var(--mute);margin:0 0 32px}
+  section{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:22px 26px;margin:0 0 16px}
+  h2{font-size:18px;margin:0 0 8px}
+  p,li{color:var(--mute)} ul{margin:0;padding-left:20px} li{margin:6px 0} p{margin:0}
+  strong{color:var(--ink)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Wardkey</div>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated: 28 November 2026</p>
+
+  <section>
+    <h2>Summary</h2>
+    <p>Wardkey is a browser extension that stores your two-factor authentication (2FA) accounts and fills their one-time codes into websites. Everything stays on your computer. Wardkey has no server, no account and no analytics, and it sends no data anywhere.</p>
+  </section>
+
+  <section>
+    <h2>What Wardkey stores, and where</h2>
+    <ul>
+      <li><strong>Your 2FA accounts:</strong> the setup keys, the names you give them and the websites they belong to, kept only in the browser's extension storage on this computer. The setup keys are encrypted with AES-256-GCM, using a key made from your master password.</li>
+      <li><strong>A list of account names:</strong> account names, usernames or email addresses and websites are also kept unencrypted on this computer, so Wardkey can show the right account beside a code field while it is locked. This list never contains setup keys or codes.</li>
+      <li><strong>Your PIN and Touch ID / Windows Hello setup:</strong> these hold sealed copies of the vault key. The PIN itself is never stored, and the copy it opens is kept only in memory. A sealed record that needs your master password remembers your PIN between browser restarts.</li>
+      <li><strong>Settings:</strong> the auto-lock time and whether fills need confirming.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What Wardkey does not do</h2>
+    <ul>
+      <li>It does not send, sell, share or transfer your data to anyone, including us.</li>
+      <li>It makes no network requests.</li>
+      <li>It does not use your data for advertising, creditworthiness, lending or any purpose other than filling your codes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How Wardkey reads web pages</h2>
+    <ul>
+      <li>On secure (HTTPS) pages it looks for a verification-code field, so it can offer to fill it.</li>
+      <li>It looks for a QR code only when a page talks about authenticator setup, or when you use the snip tool. To read the QR code it takes a screenshot of the visible tab. The screenshot is processed in memory, then discarded. It is never saved or sent.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Your control</h2>
+    <ul>
+      <li>You can rename or remove any account in Wardkey's settings.</li>
+      <li>Removing the extension deletes all of its data from this computer.</li>
+      <li>There is no recovery. If you forget your master password, the vault cannot be opened by you or by anyone else.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions about this policy or Wardkey: <a href="mailto:amoghworkofficial@gmail.com">amoghworkofficial@gmail.com</a></p>
+  </section>
+</main>
+</body>
+</html>

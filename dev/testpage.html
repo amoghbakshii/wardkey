@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice Bank: two-step verification</title>
+<style>
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5f5f3;color:#1b1d24}
+  header{background:#fff;border-bottom:1px solid #dadbe0;padding:14px 28px;font-weight:700}
+  main{max-width:560px;padding:28px}
+  h1{font-size:24px;margin:0 0 6px} p{margin:0 0 12px;color:#5d6270}
+  section{margin-top:26px;padding-top:20px;border-top:1px solid #dadbe0}
+  #qr{width:200px;height:200px}
+  input{height:46px;width:180px;font:500 19px ui-monospace,monospace;letter-spacing:.2em;padding:0 12px;border:1px solid #c9cbd2;border-radius:5px}
+  button{height:42px;padding:0 18px;border:0;border-radius:5px;background:#2f5d8a;color:#fff;font:600 14px system-ui;cursor:pointer;margin-left:8px}
+  #result{font-weight:600;min-height:1.5em}
+  .ok{color:#1c6b3c} .bad{color:#a02c2c}
+  code{font-size:13px;word-break:break-all}
+</style>
+</head>
+<body>
+<header>Practice Bank</header>
+<main>
+  <h1>Turn on two-step verification</h1>
+  <p>This is a practice page for testing Wardkey. The account on it is fake, so nothing real is at risk.</p>
+  <p><b>Step 1.</b> Scan this code with your authenticator app.</p>
+  <div id="qr"></div>
+  <p style="margin-top:10px">Setup key: <code id="key"></code></p>
+
+  <section>
+    <p><b>Step 2.</b> Enter the 6-digit code the app shows.</p>
+    <label for="code">Verification code</label><br>
+    <input id="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="000000">
+    <button id="check" type="button">Verify</button>
+    <p id="result" role="status" style="margin-top:12px"></p>
+  </section>
+</main>
+<script src="/node_modules/qrcode-generator/qrcode.js"></script>
+<script src="/extension/lib/totp.js"></script>
+<script>
+  // A fixed fake secret, so the page can check the code you enter.
+  const SECRET = 'KBZGCY3UNFRWKQTBNZVUIZLNN5JWKY3S';
+  const URI = 'otpauth://totp/Practice%20Bank:tester%40practice.example?secret=' + SECRET + '&issuer=Practice%20Bank';
+  const q = qrcode(0, 'M'); q.addData(URI); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  document.getElementById('key').textContent = SECRET.replace(/(.{4})/g, '$1 ');
+  document.getElementById('check').onclick = async () => {
+    const typed = document.getElementById('code').value.trim(), out = document.getElementById('result');
+    const now = Date.now();
+    const valid = [await LK.totp({ secret: SECRET }, now), await LK.totp({ secret: SECRET }, now - 30000)];
+    const ok = valid.includes(typed);
+    out.className = ok ? 'ok' : 'bad';
+    out.textContent = ok ? 'Correct. That code is valid right now.' : 'That code is not valid. Expected a fresh 6-digit code.';
+  };
+</script>
+</body>
+</html>

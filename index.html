@@ -1,0 +1,630 @@
+<title>Latchkey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Martian+Mono:wght@300..700&family=Onest:wght@300..700&display=swap">
+<style>
+/* Layout: a watchmaker's bench. Left, the five acts of the flow. Right, one live browser
+   where the extension (a fixed blued-steel object with a salmon dial accent) does its work. */
+:root{
+  --bg:#e2e5ea; --fg:#151c36; --mute:#57607c; --rule:rgba(21,28,54,.17); --accent:#a54c29;
+  --ch:#cdd2da; --ch2:#eceef2; --ch-ink:#3a425c;
+  --s-bg:#f5f5f3; --s-card:#ffffff; --s-ink:#1b1d24; --s-mute:#686d7a; --s-line:#dadbe0;
+  /* the extension keeps one look in both themes */
+  --x-bg:#121930; --x-raise:#1a2340; --x-edge:#2d3964; --x-ink:#efe9df; --x-mute:#919bba;
+  --x-salmon:#f0a988; --x-salmon-ink:#2b1408; --x-alarm:#ff6f5b; --x-engrave:rgba(255,255,255,.028);
+  --x-dim:rgba(7,10,22,.66); --x-shadow:rgba(5,8,20,.5);
+  --qr-l:#ffffff; --qr-d:#10131c; --on-site-accent:#ffffff;
+  --f-display:"Anybody","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0d17; --fg:#e9e4da; --mute:#8b93ac; --rule:rgba(233,228,218,.15); --accent:#f0a988;
+  --ch:#1a1f2e; --ch2:#0e111b; --ch-ink:#aab1c6;
+  --s-bg:#191a20; --s-card:#22242c; --s-ink:#e7e7ea; --s-mute:#9a9eac; --s-line:#353743;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0d17; --fg:#e9e4da; --mute:#8b93ac; --rule:rgba(233,228,218,.15); --accent:#f0a988;
+  --ch:#1a1f2e; --ch2:#0e111b; --ch-ink:#aab1c6;
+  --s-bg:#191a20; --s-card:#22242c; --s-ink:#e7e7ea; --s-mute:#9a9eac; --s-line:#353743;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1180px;margin:0 auto;padding-block:36px 72px;display:flex;flex-direction:column;gap:40px}
+
+/* masthead */
+.mast{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.wordmark{display:flex;align-items:center;gap:9px;font:600 12px/1 var(--f-display);font-stretch:150%;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.wordmark svg{width:20px;height:20px}
+h1{margin:0;font:650 clamp(30px,4.6vw,52px)/1.02 var(--f-display);font-stretch:118%;letter-spacing:-.02em;text-wrap:balance}
+.mast p{margin:0;color:var(--mute);max-width:60ch}
+
+/* bench */
+.bench{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;align-items:start}
+.guide{display:flex;flex-direction:column;gap:26px;min-width:0}
+.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.acts button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:13px 0;display:grid;grid-template-columns:34px 1fr auto;column-gap:6px;align-items:baseline;color:var(--mute)}
+.acts .n{font:500 11px/1 var(--f-mono)}
+.acts .t{font:600 15px/1.2 var(--f-display);font-stretch:112%}
+.acts .d{grid-column:2/4;font-size:13px;line-height:1.4;margin-top:3px}
+.acts .k{font:500 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.acts button:hover{color:var(--fg)}
+.acts button[aria-current="step"]{color:var(--fg)}
+.acts button[aria-current="step"] .n{color:var(--accent)}
+.acts button[aria-current="step"] .t{font-weight:750}
+
+.cue{display:flex;flex-direction:column;gap:14px;min-height:150px}
+.cue p{margin:0;font-size:15px;line-height:1.5}
+.cue-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.p-btn{height:38px;padding:0 16px;border-radius:3px;border:1px solid var(--rule);background:none;font:600 13px/1 var(--f-body)}
+.p-btn:hover{border-color:var(--fg)}
+.p-btn.go{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.p-btn[disabled]{opacity:.4;cursor:default}
+.keys{display:inline-flex;gap:5px;align-items:center;background:none;border:0;padding:0}
+kbd{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border:1px solid var(--fg);border-bottom-width:3px;border-radius:4px;font:600 12px/1 var(--f-mono);color:var(--fg);background:none}
+.keys:hover kbd{background:var(--fg);color:var(--bg)}
+
+/* browser */
+.browser{border:1px solid var(--rule);border-radius:9px;overflow:hidden;background:var(--ch);min-width:0}
+.b-tabs{display:flex;align-items:flex-end;gap:8px;padding:8px 12px 0}
+.b-lights{display:flex;gap:6px;padding-bottom:9px}
+.b-lights i{width:10px;height:10px;border:1.5px solid var(--ch-ink);opacity:.5;border-radius:2px}
+.b-tab{background:var(--ch2);color:var(--ch-ink);font-size:12px;padding:7px 14px;border-radius:6px 6px 0 0;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-bar{display:flex;gap:8px;align-items:center;background:var(--ch2);padding:7px 10px}
+.b-url{flex:1;min-width:0;height:28px;display:flex;align-items:center;padding:0 11px;border-radius:4px;background:var(--ch);color:var(--ch-ink);font:400 12px/1 var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-key{width:32px;height:28px;display:grid;place-items:center;border-radius:4px;border:1px solid transparent;background:none;color:var(--ch-ink);flex:none}
+.b-key svg{width:19px;height:19px}
+.b-key:hover,.b-key[aria-expanded="true"]{background:var(--ch);color:var(--fg)}
+.b-key.nudge{border-color:var(--accent);color:var(--accent);animation:nudge 1.4s ease-in-out 3}
+@keyframes nudge{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}}
+.b-body{position:relative;overflow:hidden;min-height:610px;background:var(--s-bg)}
+#over{position:absolute;inset:0;pointer-events:none}
+#over>*{pointer-events:auto}
+
+/* fake sites */
+.site{color:var(--s-ink);min-height:610px}
+.s-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 22px;background:var(--s-card);border-bottom:1px solid var(--s-line)}
+.s-mark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.s-mark::before{content:"";width:14px;height:14px;background:var(--sa)}
+.s-meta{font-size:12px;color:var(--s-mute);text-align:right}
+.s-body{padding:30px 22px 40px;max-width:540px;display:flex;flex-direction:column;gap:14px}
+.s-body h2{margin:0;font:600 22px/1.2 var(--f-body);letter-spacing:-.01em}
+.s-body p{margin:0;color:var(--s-mute);font-size:14px}
+.s-body b{color:var(--s-ink);font-weight:600}
+.s-body label{font-size:12px;font-weight:600;margin-top:6px}
+.otp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.otp-row input{width:168px;height:46px;border:1px solid var(--s-line);border-radius:5px;background:var(--s-card);color:var(--s-ink);padding:0 14px;font:500 19px/1 var(--f-mono);letter-spacing:.22em}
+.otp-row input::placeholder{color:var(--s-line)}
+.s-btn{align-self:flex-start;height:40px;padding:0 20px;border:0;border-radius:5px;background:var(--sa);color:var(--on-site-accent);font-weight:600;font-size:14px}
+.s-btn[disabled]{opacity:.38;cursor:default}
+.s-fine{font-size:12px!important}
+.s-step{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;font-size:14px}
+.s-step>span{font-weight:700;color:var(--s-mute)}
+.s-step>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.qr{position:relative;width:168px;height:168px;flex:none}
+.qr-svg{display:block;width:100%;height:100%;border-radius:3px}
+.s-key{font:400 12px/1.5 var(--f-mono);color:var(--s-mute);word-break:break-all}
+.s-rows{display:flex;flex-direction:column;border-top:1px solid var(--s-line)}
+.s-rows div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--s-line);font-size:14px}
+.s-rows span{color:var(--s-mute)}
+
+/* brackets: reticle on a detected QR, corners of the snip box */
+.brk i{position:absolute;width:15px;height:15px;border:2px solid var(--x-salmon)}
+.brk i:nth-child(1){top:-2px;left:-2px;border-right:0;border-bottom:0}
+.brk i:nth-child(2){top:-2px;right:-2px;border-left:0;border-bottom:0}
+.brk i:nth-child(3){bottom:-2px;left:-2px;border-right:0;border-top:0}
+.brk i:nth-child(4){bottom:-2px;right:-2px;border-left:0;border-top:0}
+.reticle{position:absolute;inset:-7px;animation:lockon .5s cubic-bezier(.2,.9,.2,1) both;overflow:visible}
+.reticle::after{content:"";position:absolute;left:4px;right:4px;top:0;height:2px;background:var(--x-salmon);animation:sweep 1s ease-in-out .35s 1 both}
+@keyframes lockon{from{inset:-26px;opacity:0}}
+@keyframes sweep{0%{top:4px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
+
+/* ---------- the extension ---------- */
+.lk{font-family:var(--f-body);color:var(--x-ink)}
+.plate{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:5px;background:var(--x-raise);border:1px solid var(--x-edge);font:700 15px/1 var(--f-display);font-stretch:130%;color:var(--x-ink)}
+.code{display:inline-flex;font:500 17px/1 var(--f-mono);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--x-ink);overflow:hidden;padding-block:2px}
+.code b{font-weight:inherit;display:inline-block}
+.code b.gap{margin-left:.5em}
+.code.roll b{animation:roll .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes roll{from{transform:translateY(110%)}}
+.dial{flex:none;display:block}
+.dial .rim{fill:none;stroke:var(--x-edge);stroke-width:7}
+.dial .hand{stroke:var(--x-salmon);stroke-width:9;stroke-linecap:butt}
+.dial .hub{fill:var(--x-salmon)}
+.dial.big .rim{stroke-width:1.5}
+.dial.big .tk{stroke:var(--x-mute);stroke-width:1.2}
+.dial.big .tk.maj{stroke:var(--x-ink);stroke-width:2}
+.dial.big .hand{stroke-width:2.6}
+.late .dial .hand{stroke:var(--x-alarm)} .late .dial .hub{fill:var(--x-alarm)}
+.late .lk .code{color:var(--x-alarm)}
+
+/* the tab that attaches to a code field */
+.lk-tab{position:relative;display:flex;align-items:center;min-height:46px;padding:0 12px 0 10px;border:1px solid var(--x-edge);border-radius:5px;background:var(--x-bg);box-shadow:0 10px 24px -10px var(--x-shadow);text-align:left;animation:tabin .45s cubic-bezier(.2,.9,.2,1) both}
+.lk-tab::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--x-bg);border-left:1px solid var(--x-edge);border-bottom:1px solid var(--x-edge);transform:rotate(45deg)}
+.lk-tab:hover{border-color:var(--x-salmon)} .lk-tab:hover::before{border-color:var(--x-salmon)}
+.lk-tab>span{display:flex;align-items:center;gap:10px}
+.lk-tab .plate{width:28px;height:28px;font-size:13px}
+.t-who{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.t-who b{font-weight:600;font-size:13px} .t-who i{font-style:normal;font-size:11px;color:var(--x-mute)}
+.t-locked,.t-done{font-size:13px;color:var(--x-mute)}
+.t-done{color:var(--x-salmon)!important;font-weight:600}
+.lk-tab .t-locked,.lk-tab .t-done{display:none}
+.locked .lk-tab .t-open{display:none} .locked .lk-tab .t-locked{display:flex}
+.lk-tab.done .t-open{display:none} .lk-tab.done .t-done{display:flex}
+@keyframes tabin{from{opacity:0;transform:translateX(-10px)}}
+
+/* card: a setup code was found */
+.lk-card{position:absolute;top:14px;right:14px;width:min(318px,calc(100% - 28px));background:var(--x-bg);border:1px solid var(--x-edge);border-radius:8px;box-shadow:0 26px 50px -18px var(--x-shadow);padding:16px;display:flex;flex-direction:column;gap:14px;animation:cardin .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(-14px)}}
+.c-top{display:flex;align-items:center;gap:8px;font:600 10px/1 var(--f-display);font-stretch:150%;letter-spacing:.2em;text-transform:uppercase;color:var(--x-salmon)}
+.c-top svg{width:16px;height:16px}
+.c-say{font-size:14px;line-height:1.35;margin:0}
+.c-acct{display:flex;gap:11px;align-items:center}
+.c-acct div{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.c-acct b{font-weight:600;font-size:15px} .c-acct i{font-style:normal;font-size:12px;color:var(--x-mute);overflow-wrap:anywhere}
+.c-spec{font:400 10.5px/1.4 var(--f-mono);color:var(--x-mute);margin:0}
+.c-acts{display:flex;gap:8px}
+.c-live{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--x-edge)}
+.c-live .code{font-size:22px}
+.x-btn{height:36px;padding:0 14px;border-radius:4px;border:1px solid var(--x-edge);background:none;color:var(--x-ink);font:600 13px/1 var(--f-body)}
+.x-btn:hover{border-color:var(--x-ink)}
+.x-btn.primary{flex:1;background:var(--x-salmon);border-color:var(--x-salmon);color:var(--x-salmon-ink)}
+.x-btn.primary:hover{filter:brightness(1.07)}
+.x-link{background:none;border:0;padding:0;color:var(--x-mute);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.x-link:hover{color:var(--x-ink)}
+.lk-stub{position:absolute;top:14px;right:0;background:var(--x-bg);color:var(--x-ink);border:1px solid var(--x-edge);border-right:0;border-radius:5px 0 0 5px;padding:9px 12px;font-size:12px;font-weight:600}
+
+/* snip */
+.snip{position:absolute;inset:0;background:var(--x-dim);cursor:crosshair;touch-action:none;user-select:none}
+.snip.dragging{background:transparent}
+.snip-tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--x-bg);color:var(--x-ink);border:1px solid var(--x-edge);border-radius:5px;padding:9px 14px;font:600 13px/1.3 var(--f-body);pointer-events:none;z-index:1}
+.snip-tip span{color:var(--x-mute);font-weight:400;margin-left:10px}
+.snip-sel{position:absolute;box-shadow:0 0 0 3000px var(--x-dim);border:1px solid color-mix(in srgb,var(--x-salmon) 55%,transparent)}
+.snip-sel em{position:absolute;right:0;top:calc(100% + 7px);font:500 10px/1 var(--f-mono);font-style:normal;color:var(--x-ink);white-space:nowrap}
+.snip-sel.hit{transition:all .42s cubic-bezier(.2,.9,.2,1);border-color:var(--x-salmon)}
+.snip-sel.miss{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+
+/* popup */
+.pop{position:absolute;top:6px;right:8px;width:min(352px,calc(100% - 16px));background:var(--x-bg);border:1px solid var(--x-edge);border-radius:9px;box-shadow:0 34px 70px -20px var(--x-shadow);overflow:hidden;transform-origin:calc(100% - 22px) 0;animation:popin .32s cubic-bezier(.2,.9,.2,1) both}
+@keyframes popin{from{opacity:0;transform:scale(.94) translateY(-6px)}}
+.pop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid var(--x-edge);
+  background-image:repeating-radial-gradient(circle at 100% 50%,transparent 0 5px,var(--x-engrave) 5px 6px)}
+.pop-head .c-top{font-size:11px}
+.pop-clock{display:flex;align-items:center;gap:11px}
+.pop-clock div{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.pop-clock b{font:500 20px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.pop-clock span{font-size:10.5px;color:var(--x-mute);margin-top:4px}
+.late .pop-clock b{color:var(--x-alarm)}
+.pop-find{display:block;width:100%;height:42px;border:0;border-bottom:1px solid var(--x-edge);background:none;color:var(--x-ink);padding:0 16px;font:400 13px/1 var(--f-body)}
+.pop-find::placeholder{color:var(--x-mute)}
+.pop-find:focus-visible{outline-offset:-2px;outline-color:var(--x-salmon)}
+.pop-list{max-height:342px;overflow:auto}
+.row{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 16px;background:none;border:0;border-bottom:1px solid var(--x-edge);color:var(--x-ink);text-align:left}
+.row .plate{grid-row:1/3}
+.row b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row i{font-style:normal;font-size:11.5px;color:var(--x-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .code{justify-self:end}
+.row .hint{justify-self:end;font:500 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--x-mute);opacity:0;transition:opacity .15s}
+.row:hover,.row:focus-visible{background:var(--x-raise)} .row:focus-visible{outline-offset:-2px;outline-color:var(--x-salmon)}
+.row:hover .hint,.row:focus-visible .hint{opacity:1}
+.row.copied .hint{opacity:1;color:var(--x-salmon)}
+.row.copied .code{color:var(--x-salmon)}
+.pop-none{padding:26px 16px;color:var(--x-mute);font-size:13px;margin:0}
+.pop-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px}
+.pop-foot button{background:none;border:0;padding:4px 0;color:var(--x-mute);font-size:12.5px;font-weight:500}
+.pop-foot button:hover{color:var(--x-ink)}
+.pop-foot code{font:500 10px/1 var(--f-mono);margin-left:6px;color:var(--x-salmon)}
+.pop-foot div{display:flex;gap:16px}
+.pop-pane{padding:16px;display:flex;flex-direction:column;gap:16px}
+.pop-pane h3{margin:0;font:650 20px/1.1 var(--f-display);font-stretch:118%}
+.pop-pane p{margin:0;font-size:13px;line-height:1.5;color:var(--x-mute)}
+.pop-pane label{font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--x-mute)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--x-edge);border-radius:4px;overflow:hidden}
+.opts button{height:40px;background:none;border:0;border-right:1px solid var(--x-edge);color:var(--x-mute);font:500 12px/1 var(--f-mono)}
+.opts button:last-child{border-right:0}
+.opts button[aria-pressed="true"]{background:var(--x-salmon);color:var(--x-salmon-ink);font-weight:700}
+.facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--x-edge)}
+.facts li{padding:10px 0;border-bottom:1px solid var(--x-edge);font-size:12.5px;line-height:1.45;color:var(--x-ink)}
+.pass{height:44px;width:100%;border:1px solid var(--x-edge);border-radius:4px;background:var(--x-raise);color:var(--x-ink);padding:0 13px;font:400 15px/1 var(--f-body)}
+.pass:focus-visible{outline-color:var(--x-salmon)}
+.err{color:var(--x-alarm)!important}
+.keyhole{width:54px;height:54px;color:var(--x-salmon)}
+
+/* underneath */
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;border-top:1px solid var(--rule);padding-top:32px}
+.under h2{margin:0 0 6px;font:650 22px/1.1 var(--f-display);font-stretch:118%}
+.under dl{margin:0;display:flex;flex-direction:column}
+.under dl div{padding:14px 0;border-bottom:1px solid var(--rule)}
+.under dt{font-weight:600}
+.under dd{margin:2px 0 0;color:var(--mute);max-width:56ch}
+
+@media (max-width:900px){
+  .page{padding-block:24px 56px;gap:28px}
+  .bench{grid-template-columns:minmax(0,1fr);gap:22px}
+  .guide{gap:16px}
+  .acts{flex-direction:row;border-top:0;border-bottom:1px solid var(--rule)}
+  .acts li{flex:1;min-width:0}
+  .acts button{display:flex;flex-direction:column;gap:5px;border-bottom:2px solid transparent;padding:8px 0 10px}
+  .acts .d,.acts .k{display:none}
+  .acts .t{font-size:13px}
+  .acts button[aria-current="step"]{border-bottom-color:var(--accent)}
+  .cue{min-height:0}
+  .under{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media (max-width:640px){
+  .lk-card{top:auto;bottom:12px;right:12px;width:calc(100% - 24px)}
+  .lk-card.compact .c-spec,.lk-card.compact .c-say{display:none}
+  .site{padding-bottom:150px}
+  .s-bar{padding-inline:16px} .s-body{padding-inline:16px}
+  .snip-tip span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="page">
+  <header class="mast">
+    <div class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.1 12H22M17.4 12v3.6M20.6 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Latchkey</div>
+    <h1>Two-factor codes that fill themselves in.</h1>
+    <p>A working walkthrough of the extension before any of it is built. The browser below is live: every code is real TOTP computed in this page, and each step waits for you to do it.</p>
+  </header>
+
+  <div class="bench">
+    <div class="guide">
+      <ol class="acts" id="acts"></ol>
+      <div class="cue" id="cue" aria-live="polite"></div>
+    </div>
+
+    <section class="browser" id="browser" aria-label="Demo browser">
+      <div class="b-tabs"><div class="b-lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="b-tab" id="b-tab"></div></div>
+      <div class="b-bar">
+        <div class="b-url" id="b-url"></div>
+        <button class="b-key" id="b-key" type="button" aria-label="Open Latchkey" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.1 12H22M17.4 12v3.6M20.6 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></button>
+      </div>
+      <div class="b-body">
+        <div id="site"></div>
+        <div id="over"></div>
+        <div class="pop lk" id="pop" role="dialog" aria-label="Latchkey" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="under">
+    <div>
+      <h2>Underneath</h2>
+      <dl>
+        <div><dt>Codes are worked out in the browser</dt><dd>Standard time-based codes (TOTP, RFC 6238). Nothing is sent anywhere.</dd></div>
+        <div><dt>Secrets stay encrypted</dt><dd>They are sealed with a master password, and the vault locks itself after a time you choose.</dd></div>
+        <div><dt>QR reading uses a screenshot</dt><dd>It reads a capture of the visible tab, so it works even when a site blocks access to the image.</dd></div>
+        <div><dt>Sites can't restyle it</dt><dd>Everything Latchkey draws on a page is isolated from that page's styling.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h2>Before you install</h2>
+      <dl>
+        <div><dt>Chrome will show a broad permission warning</dt><dd>Spotting setup codes needs permission to see the page. Latchkey only scans pages that mention authenticator setup, and says so in its settings.</dd></div>
+        <div><dt>Some sites will need the popup</dt><dd>Finding the code field can't be perfect everywhere. When the tab doesn't appear, copy the code from the popup.</dd></div>
+        <div><dt>Not in the first version</dt><dd>Sync across devices, and importing from Google Authenticator.</dd></div>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/*TOTP*/
+function sha1(m){
+  const ml=m.length,l=(((ml+8)>>6)+1)<<6,b=new Uint8Array(l);b.set(m);b[ml]=0x80;
+  const dv=new DataView(b.buffer);dv.setUint32(l-4,ml*8);
+  let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;const w=new Int32Array(80);
+  for(let i=0;i<l;i+=64){
+    for(let t=0;t<16;t++)w[t]=dv.getInt32(i+t*4);
+    for(let t=16;t<80;t++){const x=w[t-3]^w[t-8]^w[t-14]^w[t-16];w[t]=(x<<1)|(x>>>31);}
+    let a=h0,B=h1,c=h2,d=h3,e=h4;
+    for(let t=0;t<80;t++){
+      let f,k;
+      if(t<20){f=(B&c)|(~B&d);k=0x5A827999}else if(t<40){f=B^c^d;k=0x6ED9EBA1}
+      else if(t<60){f=(B&c)|(B&d)|(c&d);k=0x8F1BBCDC}else{f=B^c^d;k=0xCA62C1D6}
+      const tmp=(((a<<5)|(a>>>27))+f+e+k+w[t])|0;e=d;d=c;c=(B<<30)|(B>>>2);B=a;a=tmp;
+    }
+    h0=(h0+a)|0;h1=(h1+B)|0;h2=(h2+c)|0;h3=(h3+d)|0;h4=(h4+e)|0;
+  }
+  const o=new Uint8Array(20),ov=new DataView(o.buffer);[h0,h1,h2,h3,h4].forEach((h,i)=>ov.setInt32(i*4,h));return o;
+}
+function hmac(key,msg){
+  if(key.length>64)key=sha1(key);
+  const ip=new Uint8Array(64+msg.length),op=new Uint8Array(84);
+  for(let i=0;i<64;i++){const k=key[i]||0;ip[i]=k^0x36;op[i]=k^0x5c;}
+  ip.set(msg,64);op.set(sha1(ip),64);return sha1(op);
+}
+function b32(s){
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,v=0;const out=[];
+  for(const ch of s.replace(/[\s=]/g,'').toUpperCase()){v=(v<<5)|A.indexOf(ch);bits+=5;if(bits>=8){bits-=8;out.push((v>>>bits)&255);}}
+  return new Uint8Array(out);
+}
+function totp(key,step,digits){
+  const c=new Uint8Array(8);new DataView(c.buffer).setUint32(4,step);
+  const h=hmac(key,c),o=h[19]&15;
+  const n=((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3];
+  return String(n%Math.pow(10,digits||6)).padStart(digits||6,'0');
+}
+/*END*/
+
+if(typeof document!=='undefined'){(function(){
+const $=(s,r)=>(r||document).querySelector(s);
+const h=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstElementChild;};
+const KEY='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.1 12H22M17.4 12v3.6M20.6 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>';
+
+const ALL={
+  northwind:{name:'Northwind',user:'maya@northwind.example',secret:'JBSWY3DPEHPK3PXP'},
+  kestrel:{name:'Kestrel Mail',user:'maya.okafor@kestrel.example',secret:'KRSXG5CTMVRXEZLU'},
+  harbor:{name:'Harbor Git',user:'mokafor',secret:'MFRGGZDFMZTWQ2LK'},
+  atlas:{name:'Atlas Payroll',user:'m.okafor@studio.example',secret:'NBSWY3DPO5XXE3DE'},
+  fjord:{name:'Fjord Bank',user:'maya.okafor@kestrel.example',secret:'GEZDGNBVGY3TQOJQ'},
+  quill:{name:'Quill Notes',user:'maya@quill.example',secret:'ONSWG4TFOQYTEMZU'}
+};
+Object.keys(ALL).forEach(id=>{ALL[id].id=id;ALL[id].key=b32(ALL[id].secret);});
+
+const ACTS=[
+  {t:'Fill',d:'One click on a sign-in page'},
+  {t:'Detect',d:'A setup QR is noticed for you'},
+  {t:'Snip',d:'Drag a box when detection misses'},
+  {t:'Popup',d:'Every account under one dial'},
+  {t:'Lock',d:'Master password and auto-lock'}
+];
+const TEXT=[
+  {wait:'Northwind is asking for a code. Latchkey matched the site to your account and attached a tab to the field. <b>Click the tab.</b>',
+   done:'Filled, without opening the extension or copying anything. Press Verify to finish signing in, or continue.',
+   in:'Signed in. The whole second factor took one click.'},
+  {scan:'Fjord Bank is showing a setup QR. This page mentions authenticator setup, so Latchkey is reading it.',
+   card:'It found the code and read the account from it. <b>Click Add account.</b>',
+   dismissed:'Dismissed. The stub at the top right of the page brings the offer back.',
+   done:'Saved. Fjord wants a code to confirm, and the tab is already waiting on that field.'},
+  {wait:'Quill Notes draws its QR in a way detection misses. <b>Press the shortcut</b> on your keyboard, or click the keys.',
+   snip:'The page is dimmed. <b>Drag a box around the QR code.</b>',
+   miss:'That box had no QR code in it. Drag again, a little wider.',
+   done:'Added from a screenshot of the tab, which is why it works even when a site blocks access to the image.'},
+  {closed:'<b>Click the key</b> in the browser toolbar.',
+   open:'All codes turn over together, so one dial keeps time for every account. <b>Click a row</b> to copy its code.',
+   done:'Copied. Try the search field, wait for the dial to come round, or continue.'},
+  {closed:'Open the popup again and choose <b>Lock</b> at the bottom.',
+   open:'Choose <b>Lock</b> at the bottom of the popup.',
+   settings:'Pick how long the vault stays open, then <b>Lock now</b>.',
+   locked:'Locked. The secrets are sealed and tabs on sign-in pages go quiet. Type any password to open it.',
+   done:'Unlocked. That is the whole flow, start to finish.'}
+];
+
+const S={act:0,stage:'wait',done:[0,0,0,0,0],vault:['northwind','kestrel','harbor','atlas'],locked:false,pop:false,view:'list',autolock:5,touch:Date.now(),snip:false};
+const site=$('#site'),over=$('#over'),pop=$('#pop'),browser=$('#browser'),bkey=$('#b-key');
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const has=id=>S.vault.includes(id);
+const add=id=>{if(!has(id))S.vault.push(id);};
+const drop=id=>{S.vault=S.vault.filter(x=>x!==id);};
+
+/* ---- codes and the dial ---- */
+const cache={};
+function codeFor(id){const st=Math.floor(Date.now()/30000),k=id+st;return cache[k]||(cache[k]=totp(ALL[id].key,st,6));}
+function paintCodes(){
+  document.querySelectorAll('[data-code]').forEach(el=>{
+    const c=codeFor(el.dataset.code);if(el.dataset.v===c)return;
+    const first=!el.dataset.v;el.dataset.v=c;el.setAttribute('aria-label','Code '+c);
+    el.innerHTML=[...c].map((d,i)=>'<b style="--i:'+i+'"'+(i===3?' class="gap"':'')+'>'+d+'</b>').join('');
+    if(!first){el.classList.remove('roll');void el.offsetWidth;el.classList.add('roll');}
+  });
+}
+function dial(size,big){
+  let t='';
+  if(big)for(let i=0;i<30;i++)t+='<line x1="50" y1="5" x2="50" y2="'+(i%5?10:15)+'" transform="rotate('+i*12+' 50 50)" class="tk'+(i%5?'':' maj')+'"/>';
+  return '<svg class="dial'+(big?' big':'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="rim"/>'+t+'<g data-hand><line x1="50" y1="'+(big?60:50)+'" x2="50" y2="'+(big?20:12)+'" class="hand" fill="none"/></g><circle cx="50" cy="50" r="'+(big?3.5:9)+'" class="hub"/></svg>';
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lastStep=0;
+function frame(){
+  const now=Date.now(),ms=now%30000,st=Math.floor(now/30000),left=Math.ceil((30000-ms)/1000);
+  const ang=(calm?Math.floor(ms/1000)*1000:ms)/30000*360;
+  document.querySelectorAll('[data-hand]').forEach(g=>g.setAttribute('transform','rotate('+ang.toFixed(2)+' 50 50)'));
+  document.querySelectorAll('[data-secs]').forEach(e=>{const v=left+'s';if(e.textContent!==v)e.textContent=v;});
+  browser.classList.toggle('late',left<=5);
+  if(st!==lastStep){lastStep=st;paintCodes();}
+  if(!S.locked&&now-S.touch>S.autolock*60000)lock();
+  requestAnimationFrame(frame);
+}
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{S.touch=Date.now();},true));
+
+/* ---- QR ---- */
+function qrSVG(a){
+  const text='otpauth://totp/'+encodeURIComponent(a.name)+':'+encodeURIComponent(a.user)+'?secret='+a.secret+'&issuer='+encodeURIComponent(a.name);
+  let n,dark;
+  try{const q=qrcode(0,'M');q.addData(text);q.make();n=q.getModuleCount();dark=(r,c)=>q.isDark(r,c);}
+  catch(e){n=29;let s=7;for(const ch of text)s=(s*31+ch.charCodeAt(0))>>>0;
+    const fin=(r,c)=>{const f=(R,C)=>r>=R&&r<R+7&&c>=C&&c<C+7?((r===R||r===R+6||c===C||c===C+6)||(r>R+1&&r<R+5&&c>C+1&&c<C+5)?1:0):-1;
+      for(const p of [[0,0],[0,n-7],[n-7,0]]){const v=f(p[0],p[1]);if(v>=0)return v;}return -1;};
+    dark=(r,c)=>{const v=fin(r,c);if(v>=0)return !!v;s=(s*1103515245+12345)>>>0;return (s>>>16)%2===0;};}
+  let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(dark(r,c))d+='M'+c+' '+r+'h1v1h-1z';
+  return '<svg class="qr-svg" viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges" role="img" aria-label="Setup QR code"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="var(--qr-l)"/><path d="'+d+'" fill="var(--qr-d)"/></svg>';
+}
+
+/* ---- sites ---- */
+function chrome(tab,url){$('#b-tab').textContent=tab;$('#b-url').textContent=url;}
+function siteVerify(){
+  chrome('Northwind: verify it\'s you','id.northwind.example/verify');
+  site.innerHTML='<div class="site" style="--sa:#1f7a6d"><div class="s-bar"><span class="s-mark">northwind</span><span class="s-meta">Sign in, step 2 of 2</span></div>'+
+    '<div class="s-body" id="nw"><h2>Check your authenticator</h2><p>Enter the 6-digit code for <b>maya@northwind.example</b>.</p>'+
+    '<label for="nw-code">Verification code</label><div class="otp-row"><input id="nw-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>'+
+    '<button class="s-btn" id="nw-go" type="button" disabled>Verify</button><p class="s-fine">Lost your device? Use a recovery code instead.</p></div></div>';
+  const inp=$('#nw-code'),go=$('#nw-go');
+  inp.addEventListener('input',()=>{go.disabled=inp.value.length<6;});
+  go.addEventListener('click',()=>{
+    $('#nw').innerHTML='<h2>You\'re signed in</h2><p>Welcome back, Maya. Taking you to your projects.</p>';
+    if(S.act===0){S.stage='in';cue();}
+  });
+}
+function siteSetup(id,brand,color,crumb,host){
+  const a=ALL[id];
+  chrome(brand+': two-step verification',host);
+  site.innerHTML='<div class="site" style="--sa:'+color+'"><div class="s-bar"><span class="s-mark">'+brand+'</span><span class="s-meta">'+crumb+'</span></div>'+
+    '<div class="s-body" id="su"><h2>Turn on two-step verification</h2>'+
+    '<div class="s-step"><span>1</span><div><p>Scan this code with your authenticator app.</p><div class="qr" data-acct="'+id+'">'+qrSVG(a)+'</div>'+
+    '<p class="s-key">Can\'t scan? Enter this key: '+a.secret.replace(/(.{4})/g,'$1 ')+'</p></div></div>'+
+    '<div class="s-step"><span>2</span><div><p>Enter the 6-digit code the app shows.</p><div class="otp-row"><input id="su-code" aria-label="Confirmation code" inputmode="numeric" maxlength="6" placeholder="000000"></div>'+
+    '<button class="s-btn" id="su-go" type="button" disabled>Turn on</button></div></div></div></div>';
+  const inp=$('#su-code'),go=$('#su-go');
+  inp.addEventListener('input',()=>{go.disabled=inp.value.length<6;});
+  go.addEventListener('click',()=>{$('#su').innerHTML='<h2>Two-step verification is on</h2><p>From now on '+brand+' asks for a code from your authenticator when you sign in.</p>';});
+}
+function siteHome(){
+  chrome('Northwind: projects','app.northwind.example/projects');
+  site.innerHTML='<div class="site" style="--sa:#1f7a6d"><div class="s-bar"><span class="s-mark">northwind</span><span class="s-meta">maya@northwind.example</span></div>'+
+    '<div class="s-body"><h2>Projects</h2><p>Three projects in the Okafor Studio workspace.</p><div class="s-rows">'+
+    '<div><b>Harbour survey</b><span>edited today</span></div><div><b>Tide tables 2027</b><span>edited Tuesday</span></div><div><b>Lighthouse archive</b><span>edited 2 Nov</span></div></div></div></div>';
+}
+
+/* ---- the tab on a code field ---- */
+function attachTab(id,input){
+  if(!input||input.parentNode.querySelector('.lk-tab'))return;
+  const a=ALL[id];
+  const t=h('<button class="lk-tab lk" type="button" aria-label="Fill the '+a.name+' code with Latchkey"><span class="t-open"><span class="plate">'+a.name[0]+'</span><span class="t-who"><b>'+a.name+'</b><i>'+a.user+'</i></span><span class="code" data-code="'+id+'"></span>'+dial(22)+'</span><span class="t-locked">Latchkey is locked. Unlock to fill.</span><span class="t-done">Filled by Latchkey</span></button>');
+  input.parentNode.appendChild(t);paintCodes();
+  t.addEventListener('click',()=>{
+    if(S.locked){openPop();return;}
+    if(t.classList.contains('done'))return;
+    const c=codeFor(id);input.value='';
+    [...c].forEach((d,i)=>later(()=>{input.value+=d;if(i===5){input.dispatchEvent(new Event('input'));t.classList.add('done');if(S.act===0&&S.stage==='wait')finish('done');}},70+i*65));
+  });
+}
+
+/* ---- auto-detect card ---- */
+function card(id,mode){
+  const a=ALL[id];over.querySelectorAll('.lk-card,.lk-stub').forEach(e=>e.remove());
+  const who='<div class="c-acct"><span class="plate">'+a.name[0]+'</span><div><b>'+a.name+'</b><i>'+a.user+'</i></div></div>';
+  let c;
+  if(mode==='offer'){
+    c=h('<div class="lk-card lk" role="dialog" aria-label="Latchkey found a setup code"><div class="c-top">'+KEY+'Latchkey</div><p class="c-say">This page is offering an authenticator setup code.</p>'+who+
+      '<p class="c-spec">time-based / 6 digits / new code every 30 s</p><div class="c-acts"><button class="x-btn primary" type="button" id="c-add">Add account</button><button class="x-btn" type="button" id="c-no">Not now</button></div></div>');
+    over.appendChild(c);
+    $('#c-add').addEventListener('click',()=>{add(id);card(id,'added');attachTab(id,$('#su-code'));finish('done');});
+    $('#c-no').addEventListener('click',()=>{c.remove();const s=h('<button class="lk-stub lk" type="button">Setup code on this page</button>');over.appendChild(s);
+      s.addEventListener('click',()=>{S.stage='card';cue();card(id,'offer');});S.stage='dismissed';cue();});
+  }else{
+    c=h('<div class="lk-card lk compact" role="status"><div class="c-top">'+KEY+(mode==='snip'?'Read from your selection':'Added to your vault')+'</div>'+who+
+      '<div class="c-live"><span class="code" data-code="'+id+'"></span>'+dial(26)+'</div>'+(mode==='snip'?'<button class="x-link" type="button" id="c-undo">Undo, remove this account</button>':'')+'</div>');
+    over.appendChild(c);paintCodes();
+    const u=$('#c-undo');if(u)u.addEventListener('click',()=>go(2));
+  }
+}
+
+/* ---- snip ---- */
+function startSnip(){
+  if(S.snip)return;closePop();S.snip=true;
+  over.querySelectorAll('.lk-card,.lk-stub').forEach(e=>e.remove());
+  const o=h('<div class="snip lk"><div class="snip-tip">Drag a box around the QR code<span>Esc cancels</span></div><div class="snip-sel brk" hidden><i></i><i></i><i></i><i></i><em></em></div></div>');
+  over.appendChild(o);browser.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+  if(S.act===2){S.stage='snip';cue();}
+  const sel=$('.snip-sel',o),tip=$('.snip-tip',o),dim=$('em',sel);let sx=0,sy=0,drag=false,busy=false,box=null;
+  const place=(x,y,w,ht)=>{sel.style.left=x+'px';sel.style.top=y+'px';sel.style.width=w+'px';sel.style.height=ht+'px';dim.textContent=Math.round(w)+' × '+Math.round(ht);box={x,y,w,h:ht};};
+  o.addEventListener('pointerdown',e=>{if(busy)return;const r=o.getBoundingClientRect();sx=e.clientX-r.left;sy=e.clientY-r.top;drag=true;
+    try{o.setPointerCapture(e.pointerId);}catch(_){}
+    sel.classList.remove('miss');sel.hidden=false;o.classList.add('dragging');place(sx,sy,0,0);e.preventDefault();});
+  o.addEventListener('pointermove',e=>{if(!drag)return;const r=o.getBoundingClientRect();
+    const x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top));
+    place(Math.min(sx,x),Math.min(sy,y),Math.abs(x-sx),Math.abs(y-sy));});
+  const end=()=>{if(!drag)return;drag=false;
+    if(!box||box.w<12||box.h<12){sel.hidden=true;o.classList.remove('dragging');return;}
+    const q=[...site.querySelectorAll('.qr[data-acct]')].find(e=>!has(e.dataset.acct));let hit=false,qr;
+    if(q){const r=o.getBoundingClientRect(),b=q.getBoundingClientRect();qr={x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height};
+      const ix=Math.max(0,Math.min(box.x+box.w,qr.x+qr.w)-Math.max(box.x,qr.x)),iy=Math.max(0,Math.min(box.y+box.h,qr.y+qr.h)-Math.max(box.y,qr.y));
+      hit=ix*iy>=qr.w*qr.h*.8;}
+    if(hit){busy=true;sel.classList.add('hit');tip.textContent='Reading…';place(qr.x-6,qr.y-6,qr.w+12,qr.h+12);
+      later(()=>{const id=q.dataset.acct;stopSnip();add(id);card(id,'snip');attachTab(id,$('#su-code'));if(S.act===2)finish('done');else if(S.act===1)finish('done');},720);}
+    else{sel.classList.add('miss');tip.textContent='No QR code inside that box. Drag again.';if(S.act===2){S.stage='miss';cue();}
+      later(()=>{if(!drag&&!busy){sel.hidden=true;o.classList.remove('dragging');}},450);}
+  };
+  o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end);
+}
+function stopSnip(){S.snip=false;over.querySelectorAll('.snip').forEach(e=>e.remove());}
+
+/* ---- popup ---- */
+function openPop(){S.pop=true;pop.hidden=false;bkey.setAttribute('aria-expanded','true');bkey.classList.remove('nudge');S.view='list';renderPop();
+  if((S.act===3||S.act===4)&&S.stage==='closed'){S.stage='open';cue();}}
+function closePop(){S.pop=false;pop.hidden=true;bkey.setAttribute('aria-expanded','false');}
+function lock(){S.locked=true;browser.classList.add('locked');if(S.pop)renderPop();if(S.act===4&&S.stage!=='done'){S.stage='locked';cue();}}
+function renderPop(){
+  if(S.locked){
+    pop.innerHTML='<form class="pop-pane" id="unlock"><svg class="keyhole" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="27" cy="22" r="5.5" fill="currentColor"/><path d="M24 25h6l2.4 13h-10.8z" fill="currentColor"/></svg>'+
+      '<h3>Locked</h3><p id="lk-msg">Your secrets are sealed until you enter the master password.</p>'+
+      '<input class="pass" id="lk-pass" type="password" aria-label="Master password" placeholder="Master password" autocomplete="off">'+
+      '<button class="x-btn primary" type="submit" style="flex:none">Unlock</button><p>In this demo any password opens it.</p></form>';
+    const f=$('#unlock');later(()=>{const p=$('#lk-pass');if(p)p.focus({preventScroll:true});},60);
+    f.addEventListener('submit',e=>{e.preventDefault();
+      if(!$('#lk-pass').value){const m=$('#lk-msg');m.textContent='Enter your master password to unlock.';m.className='err';return;}
+      S.locked=false;S.touch=Date.now();browser.classList.remove('locked');S.view='list';renderPop();if(S.act===4&&S.stage==='locked')finish('done');});
+    return;
+  }
+  if(S.view==='settings'){
+    pop.innerHTML='<div class="pop-pane"><button class="x-link" type="button" id="p-back" style="align-self:flex-start">Back to accounts</button><h3>Lock</h3>'+
+      '<label id="al-l">Auto-lock after</label><div class="opts" role="group" aria-labelledby="al-l">'+[[1,'1 min'],[5,'5 min'],[15,'15 min'],[60,'1 hour']].map(o=>'<button type="button" data-m="'+o[0]+'" aria-pressed="'+(S.autolock===o[0])+'">'+o[1]+'</button>').join('')+'</div>'+
+      '<ul class="facts"><li>Secrets are encrypted with your master password.</li><li>Latchkey reads a page only when it mentions authenticator setup.</li><li>Codes are worked out here. Nothing is sent anywhere.</li></ul>'+
+      '<button class="x-btn primary" type="button" id="p-lock" style="flex:none">Lock now</button></div>';
+    $('#p-back').addEventListener('click',()=>{S.view='list';renderPop();});
+    pop.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.autolock=+b.dataset.m;pop.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));}));
+    $('#p-lock').addEventListener('click',lock);
+    return;
+  }
+  pop.innerHTML='<div class="pop-head"><div class="c-top">'+KEY+'Latchkey</div><div class="pop-clock"><div><b data-secs></b><span>to new codes</span></div>'+dial(46,true)+'</div></div>'+
+    '<input class="pop-find" id="p-find" type="search" placeholder="Find an account" aria-label="Find an account" autocomplete="off">'+
+    '<div class="pop-list" id="p-list">'+S.vault.map(id=>{const a=ALL[id];return '<button class="row" type="button" data-id="'+id+'" data-q="'+(a.name+' '+a.user).toLowerCase()+'"><span class="plate">'+a.name[0]+'</span><b>'+a.name+'</b><span class="code" data-code="'+id+'"></span><i>'+a.user+'</i><span class="hint">Copy</span></button>';}).join('')+
+    '<p class="pop-none" id="p-none" hidden></p></div>'+
+    '<div class="pop-foot"><button type="button" id="p-snip">Add from screen<code>Alt ⇧ Q</code></button><div><button type="button" id="p-set">Lock</button></div></div>';
+  paintCodes();
+  $('#p-find').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+    pop.querySelectorAll('.row').forEach(r=>{const ok=r.dataset.q.includes(q);r.hidden=!ok;if(ok)n++;});
+    const none=$('#p-none');none.hidden=n>0;none.textContent='No account matches “'+e.target.value.trim()+'”.';});
+  pop.querySelectorAll('.row').forEach(r=>r.addEventListener('click',()=>{
+    const c=codeFor(r.dataset.id),hint=$('.hint',r);
+    const ok=()=>{hint.textContent='Copied';},no=()=>{hint.textContent='Select to copy';const g=getSelection(),rg=document.createRange();rg.selectNodeContents($('.code',r));g.removeAllRanges();g.addRange(rg);};
+    try{navigator.clipboard.writeText(c).then(ok,no);}catch(_){no();}
+    pop.querySelectorAll('.row.copied').forEach(x=>{x.classList.remove('copied');$('.hint',x).textContent='Copy';});
+    r.classList.add('copied');clearTimeout(r._t);r._t=setTimeout(()=>{r.classList.remove('copied');hint.textContent='Copy';},1600);
+    if(S.act===3&&S.stage!=='done')finish('done');}));
+  $('#p-snip').addEventListener('click',startSnip);
+  $('#p-set').addEventListener('click',()=>{S.view='settings';renderPop();if(S.act===4&&S.stage==='open'){S.stage='settings';cue();}});
+}
+bkey.addEventListener('click',()=>S.pop?closePop():openPop());
+document.addEventListener('pointerdown',e=>{if(S.pop&&!pop.contains(e.target)&&!bkey.contains(e.target)&&browser.contains(e.target))closePop();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(S.snip){stopSnip();if(S.act===2&&S.stage!=='done'){S.stage='wait';cue();}}else if(S.pop)closePop();}
+  if(e.altKey&&e.shiftKey&&e.code==='KeyQ'){e.preventDefault();startSnip();}
+});
+
+/* ---- acts ---- */
+function finish(stage){S.stage=stage;S.done[S.act]=1;cue();acts();}
+function acts(){
+  $('#acts').innerHTML=ACTS.map((a,i)=>'<li><button type="button" data-i="'+i+'"'+(i===S.act?' aria-current="step"':'')+'><span class="n">0'+(i+1)+'</span><span class="t">'+a.t+'</span><span class="k">'+(S.done[i]?'done':'')+'</span><span class="d">'+a.d+'</span></button></li>').join('');
+  $('#acts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.i)));
+}
+function cue(){
+  const last=S.act===ACTS.length-1,done=S.done[S.act];
+  $('#cue').innerHTML='<p>'+TEXT[S.act][S.stage]+'</p><div class="cue-acts">'+
+    (S.act===2&&(S.stage==='wait')?'<button class="keys" type="button" id="q-keys" aria-label="Press Alt Shift Q"><kbd>Alt</kbd><kbd>⇧</kbd><kbd>Q</kbd></button>':'')+
+    (done?'<button class="p-btn go" type="button" id="q-next">'+(last?'Start over':'Continue')+'</button><button class="p-btn" type="button" id="q-again">Replay this step</button>':'')+'</div>';
+  const k=$('#q-keys');if(k)k.addEventListener('click',startSnip);
+  const n=$('#q-next');if(n)n.addEventListener('click',()=>{if(last){S.done=[0,0,0,0,0];S.vault=['northwind','kestrel','harbor','atlas'];go(0);}else go(S.act+1);});
+  const r=$('#q-again');if(r)r.addEventListener('click',()=>go(S.act));
+}
+function go(i){
+  timers.forEach(clearTimeout);timers=[];stopSnip();closePop();over.innerHTML='';
+  S.act=i;S.locked=false;S.touch=Date.now();browser.classList.remove('locked');bkey.classList.remove('nudge');
+  if(i===0){S.stage='wait';add('northwind');siteVerify();later(()=>attachTab('northwind',$('#nw-code')),500);}
+  if(i===1){S.stage='scan';drop('fjord');siteSetup('fjord','Fjord Bank','#2f5d8a','Settings / Security','fjordbank.example/settings/security');
+    later(()=>{const q=$('.qr',site);if(q)q.appendChild(h('<div class="reticle brk"><i></i><i></i><i></i><i></i></div>'));},650);
+    later(()=>{S.stage='card';cue();card('fjord','offer');},2000);}
+  if(i===2){S.stage='wait';drop('quill');siteSetup('quill','Quill Notes','#8a5a1f','Account / Two-step','quillnotes.example/account/two-step');}
+  if(i>=3){S.stage='closed';Object.keys(ALL).forEach(add);siteHome();bkey.classList.add('nudge');}
+  acts();cue();
+}
+go(0);lastStep=Math.floor(Date.now()/30000);requestAnimationFrame(frame);
+})();}
+</script>

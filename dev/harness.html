@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardkey dev harness</title>
+<style>
+  body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f5f5f3;color:#1b1d24;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:100vh}
+  main{padding:28px 32px;max-width:560px}
+  aside{background:#dfe2e8;padding:16px 10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+  iframe{width:360px;height:620px;border:0;background:#121930;border-radius:9px}
+  h1{font-size:22px;margin:0 0 6px} p{margin:0 0 12px;color:#686d7a}
+  input{height:44px;width:170px;font:500 18px ui-monospace,monospace;letter-spacing:.2em;padding:0 12px;border:1px solid #dadbe0;border-radius:5px}
+  .boxes input{width:40px;text-align:center;letter-spacing:0;padding:0}
+  section{margin:22px 0;padding-top:18px;border-top:1px solid #dadbe0}
+  button{height:34px;padding:0 12px}
+  small{color:#686d7a}
+</style>
+</head>
+<body>
+<main>
+  <h1>Turn on two-step verification</h1>
+  <p>Scan this code with your authenticator app. <small>(dev page standing in for fjordbank.example)</small></p>
+  <div id="qr" style="width:180px;height:180px"></div>
+  <section>
+    <p>Enter the 6-digit code the app shows.</p>
+    <label>Verification code<br><input id="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="000000"></label>
+  </section>
+  <section>
+    <p>Split boxes, the way some sites do it.</p>
+    <div class="boxes" id="boxes"></div>
+  </section>
+  <section>
+    <button id="snipbtn" type="button">Simulate Alt+Shift+Q</button>
+    <button id="seed" type="button">Seed 5 accounts (PIN 482913)</button>
+    <button id="lockbtn" type="button">Lock vault</button>
+  </section>
+</main>
+<aside>
+  <small>The real popup, in a frame</small>
+  <iframe id="pop" title="Wardkey popup"></iframe>
+  <button id="reload" type="button">Reopen popup</button>
+</aside>
+
+<script src="/node_modules/qrcode-generator/qrcode.js"></script>
+<script src="/extension/lib/totp.js"></script>
+<script src="/extension/lib/vault.js"></script>
+<script src="/extension/lib/match.js"></script>
+<script src="/extension/lib/core.js"></script>
+<script src="/extension/lib/gate.js"></script>
+<script src="/dev/stub.js"></script>
+<script>
+  const URI = 'otpauth://totp/Fjord%20Bank:maya.okafor%40kestrel.example?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Fjord%20Bank';
+  __lkShared.qrUri = URI;
+  const q = qrcode(0, 'M'); q.addData(URI); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  if (new URLSearchParams(location.search).has('split')) document.getElementById('code').remove();
+  for (let i = 0; i < 6; i++) { const b = document.createElement('input'); b.maxLength = 1; b.inputMode = 'numeric'; b.setAttribute('aria-label', 'Digit ' + (i + 1)); document.getElementById('boxes').appendChild(b); }
+
+  async function openPopup() {
+    const html = await (await fetch('/extension/popup/popup.html')).text();
+    document.getElementById('pop').srcdoc = html.replace('<head>', '<head><base href="/extension/popup/"><script src="/dev/stub.js"><\/script>');
+  }
+  document.getElementById('reload').onclick = openPopup;
+  document.getElementById('snipbtn').onclick = () => __lkShared.listeners.forEach(fn => fn({ type: 'snip' }, {}, () => {}));
+  document.getElementById('seed').onclick = async () => {
+    const t = { trusted: true, host: '' };
+    if (!(await __lkShared.core.handle({ type: 'status' }, t)).exists) {
+      await __lkShared.core.handle({ type: 'create', password: 'demo-password' }, t);
+      await __lkShared.core.handle({ type: 'set-pin', pin: '482913' }, t);
+    }
+    const seeds = [['Northwind', 'maya@northwind.example', 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'], ['Kestrel Mail', 'maya.okafor@kestrel.example', 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU'],
+      ['Harbor Git', 'mokafor', 'MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK'], ['Atlas Payroll', 'm.okafor@studio.example', 'NBSWY3DPO5XXE3DENBSWY3DPO5XXE3DE'], ['Quill Notes', 'maya@quill.example', 'ONSWG4TFOQYTEMZUONSWG4TFOQYTEMZU']];
+    for (const [issuer, label, secret] of seeds) await __lkShared.core.handle({ type: 'add', issuer, label, secret }, t);
+    openPopup();
+  };
+  document.getElementById('lockbtn').onclick = async () => { await __lkShared.core.handle({ type: 'lock' }, { trusted: true, host: '' }); openPopup(); window.dispatchEvent(new Event('focus')); };
+  openPopup();
+</script>
+<script src="/extension/content/content.js"></script>
+</body>
+</html>
