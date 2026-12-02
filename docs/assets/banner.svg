@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Wardkey: your code, filled in one click">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1124"/><stop offset="1" stop-color="#151f45"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0a46a"/><stop offset="1" stop-color="#c8642c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.35" r="0.55">
+      <stop offset="0" stop-color="#de8a50" stop-opacity=".28"/><stop offset="1" stop-color="#de8a50" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="420" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="22" fill="url(#glow)"/>
+  <g fill="none" stroke="#2d3964" stroke-opacity=".55" stroke-width="1.2">
+    <circle cx="1030" cy="150" r="110"/><circle cx="1030" cy="150" r="150"/><circle cx="1030" cy="150" r="190"/>
+    <circle cx="1030" cy="150" r="230"/><circle cx="1030" cy="150" r="270"/><circle cx="1030" cy="150" r="310"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1278.5" height="418.5" rx="21.5" fill="none" stroke="#2d3964"/>
+
+  <!-- key mark -->
+  <g transform="translate(88 92)" fill="none" stroke="url(#copper)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="22" cy="22" r="15"/><path d="M37 22h52M72 22v14M88 22v10"/>
+  </g>
+  <text x="206" y="130" fill="#de8a50" font-family="'SF Mono',Menlo,Consolas,monospace" font-size="22" font-weight="700" letter-spacing="7">WARDKEY</text>
+
+  <text x="88" y="236" fill="#efe9df" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">Your code, filled in</text>
+  <text x="88" y="312" fill="url(#copper)" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">one click.</text>
+  <text x="88" y="364" fill="#aeb6d0" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="22">A local-first two-factor authenticator for Chrome. No server. No account. No tracking.</text>
+
+  <!-- code chip -->
+  <g transform="translate(770 206)">
+    <rect width="440" height="92" rx="14" fill="#121930" stroke="#de8a50" stroke-opacity=".7" stroke-width="1.5"/>
+    <rect x="18" y="26" width="40" height="40" rx="9" fill="#1b2548"/>
+    <text x="38" y="53" text-anchor="middle" fill="#efe9df" font-family="'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800">N</text>
+    <text x="74" y="43" fill="#efe9df" font-family="'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">Northwind</text>
+    <text x="74" y="65" fill="#8e98b8" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13">maya@northwind.example</text>
+    <text x="322" y="57" text-anchor="middle" fill="#efe9df" font-family="'SF Mono',Menlo,Consolas,monospace" font-size="26" font-weight="700" letter-spacing="1">706 964</text>
+    <circle cx="404" cy="46" r="13" fill="none" stroke="#2d3964" stroke-width="3"/>
+    <path d="M404 33a13 13 0 0 1 11.3 6.5" fill="none" stroke="#de8a50" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
