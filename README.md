@@ -8,7 +8,7 @@
 
 <br>
 
-[Features](#features) · [Screenshots](#screenshots) · [Privacy and security](#privacy-and-security) · [Get started](#get-started) · [Roadmap](#roadmap)
+[Features](#features) · [Screenshots](#screenshots) · [Privacy and security](#privacy-and-security) · [Get started](#get-started)
 
 </div>
 
@@ -109,17 +109,6 @@ Wardkey has not had an independent security review yet. Read more in the [securi
 4. Click the Wardkey key in the toolbar, set a master password, then a PIN.
 
 **Remember your master password.** There is no reset. If it is lost, nobody can open the vault.
-
-<br>
-
-## Roadmap
-
-- [x] Encrypted local vault with PIN, Touch ID and Windows Hello
-- [x] QR detection and snip tool
-- [x] Per-fill confirmation and exact-website matching
-- [ ] Encrypted backup and export
-- [ ] Import from Google Authenticator
-- [ ] Independent security review
 
 <br>
 
